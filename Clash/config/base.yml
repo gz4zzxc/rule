@@ -1,0 +1,600 @@
+# general
+mixed-port: 7890
+ipv6: false
+allow-lan: true
+external-controller: 127.0.0.1:9090
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+##### anchor area START #####
+x-pg:
+  mini-select-region: &x-pp-select-region
+    type: select
+    proxies:
+      - 🔰 Proxy
+      - 🎯 Direct
+      - ✈️ Manual
+      - 🎩 Private
+      - 📥 HighBandwidth
+      - 🇭🇰 HK Auto
+      - 🇺🇸 US Auto
+      - 🇯🇵 JP Auto
+      - 🇹🇼 TW Auto
+      - 🇸🇬 SG Auto
+      - 🇰🇷 KR Auto
+
+  mini-select-region-direct: &x-pp-select-region-direct
+    type: select
+    proxies:
+      - 🎯 Direct
+      - 🔰 Proxy
+      - ✈️ Manual
+      - 🎩 Private
+      - 📥 HighBandwidth
+      - 🇭🇰 HK Auto
+      - 🇺🇸 US Auto
+      - 🇯🇵 JP Auto
+      - 🇹🇼 TW Auto
+      - 🇸🇬 SG Auto
+      - 🇰🇷 KR Auto
+
+  mini-select-region-private: &x-pp-select-region-private
+    type: select
+    proxies:
+      - 🎩 Private
+      - 🔰 Proxy
+      - 🎯 Direct
+      - ✈️ Manual
+      - 📥 HighBandwidth
+      - 🇭🇰 HK Auto
+      - 🇺🇸 US Auto
+      - 🇯🇵 JP Auto
+      - 🇹🇼 TW Auto
+      - 🇸🇬 SG Auto
+      - 🇰🇷 KR Auto
+
+  mini-select-region-clean: &x-pp-select-region-clean
+    type: select
+    proxies:
+      - 🔰 Proxy
+      - 🎯 Direct
+      - ✈️ Manual
+      - 🎩 Private
+      - 📥 HighBandwidth
+      - 🇭🇰 HK Auto
+      - 🇺🇸 US Auto
+      - 🇯🇵 JP Auto
+      - 🇹🇼 TW Auto
+      - 🇸🇬 SG Auto
+      - 🇰🇷 KR Auto
+
+  mini-select-all-custom: &x-pp-select-all-custom
+    type: select
+    include-all: true
+    exclude-filter: '(?i)^ℹ️ .+: \d.+ (KB|MB|GB|TB) \/ \d.+ (KB|MB|GB|TB).*$'
+
+  urltest-region: &x-pp-region
+    type: url-test
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 80
+    lazy: true
+    include-all: true
+    # hidden: true
+    exclude-filter: "(?i)(?:^ℹ️|专用|noauto|(?:^|[^0-9.])(?:[2-9]|[1-9][0-9])([.][0-9]+)?[xX×倍])"
+
+##### anchor area END #####
+proxy-groups:
+  ## control groups
+  - name: ℹ️ Info
+    type: select
+    include-all: true
+    filter: '(?i)^ℹ️ .+: \d.+ (KB|MB|GB|TB) \/ \d.+ (KB|MB|GB|TB).*$'
+
+  - name: 🔰 Proxy
+    type: select
+    proxies:
+      - ✈️ Manual
+      - 🎯 Direct
+      - 🎩 Private
+      - 🇭🇰 HK Auto
+      - 🇺🇸 US Auto
+      - 🇯🇵 JP Auto
+      - 🇹🇼 TW Auto
+      - 🇸🇬 SG Auto
+      - 🇰🇷 KR Auto
+
+  - name: ✈️ Manual
+    <<: *x-pp-select-all-custom
+
+  # Check DNS exits individually. Reject only when there are no candidates.
+  - name: 🌐 DNS
+    type: fallback
+    url: "https://www.gstatic.com/generate_204"
+    interval: 120
+    lazy: false
+    empty-fallback: REJECT
+    include-all: true
+    exclude-type: direct
+    filter: '(?i)^(?!.*(?:ℹ️|专用|noauto|\bDIRECT\b|\bCOMPATIBLE\b|(?:^|[^0-9.])(?:[2-9]|[1-9][0-9])([.][0-9]+)?[xX×倍])).*(?:🇯🇵|\bJP[N]?\b|Japan|Tokyo|Osaka|Saitama|日本|东京|大阪|埼玉|🇭🇰|\bHK[G]?\b|Hong.*?Kong|\bHKT\b|\bHKBN\b|\bHGC\b|\bWTT\b|\bCMI\b|香港|🇺🇸|\bUS[A]?\b|America|United.*?States|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|圣何塞|洛杉矶|圣克拉拉|西雅图)'
+
+  - name: 🎩 Private
+    <<: *x-pp-select-all-custom
+    filter: "(?i:Private|PRIV)"
+
+  - name: 📥 HighBandwidth
+    <<: *x-pp-select-all-custom
+    proxies:
+      - 🔰 Proxy
+      - 🎯 Direct
+      - ✈️ Manual
+      - 🎩 Private
+
+  - name: 📶 Speedtest
+    <<: *x-pp-select-all-custom
+    proxies:
+      - 🎯 Direct
+      - 🔰 Proxy
+      - ✈️ Manual
+      - 🎩 Private
+      - 📥 HighBandwidth
+
+  - name: 🐟 Fallback
+    <<: *x-pp-select-region
+
+  - name: 🎯 Direct
+    type: select
+    hidden: true
+    proxies:
+      - DIRECT
+
+  - name: 🛑 Block
+    type: select
+    hidden: true
+    proxies:
+      - REJECT
+
+  - name: 🧹 AdBlock
+    type: select
+    proxies:
+      - 🛑 Block
+      - 🎯 Direct
+      - 🔰 Proxy
+
+  ## services groups
+  - name: 🍎 Apple
+    <<: *x-pp-select-region-direct
+
+  - name: 🍭 Google
+    <<: *x-pp-select-region
+
+  - name: Ⓜ️ Microsoft
+    <<: *x-pp-select-region
+
+  - name: ☁️ Onedrive
+    <<: *x-pp-select-region-direct
+
+  - name: 💻 Developer
+    <<: *x-pp-select-region
+
+  - name: ✨ OpenAI
+    <<: *x-pp-select-region
+
+  - name: ✨ Anthropic
+    <<: *x-pp-select-region
+
+  - name: ✨ Google Gemini
+    <<: *x-pp-select-region
+
+  - name: ✨ SpaceXAI
+    <<: *x-pp-select-region
+
+  - name: ✨ OpenCode
+    <<: *x-pp-select-region
+
+  - name: ✨ GenAI
+    <<: *x-pp-select-region
+
+  - name: 🎮 Games
+    <<: *x-pp-select-region-direct
+
+  - name: 🎮 Nintendo
+    <<: *x-pp-select-region-direct
+
+  - name: 🎮 Steam
+    <<: *x-pp-select-region
+
+  - name: 🎵 Spotify
+    <<: *x-pp-select-region
+
+  - name: 🎥 Youtube
+    <<: *x-pp-select-region
+
+  - name: 🎥 Apple TV
+    <<: *x-pp-select-region
+
+  - name: 💰 Finance
+    <<: *x-pp-select-region
+
+  - name: 💬 Telegram
+    <<: *x-pp-select-region
+
+  - name: 𝕏 Twitter
+    <<: *x-pp-select-region
+
+  - name: 💰 Crypto
+    <<: *x-pp-select-region
+
+  - name: 🔮 Polymarket
+    <<: *x-pp-select-region
+
+  - name: 💰 Banking@HK
+    <<: *x-pp-select-region
+
+  - name: 🈲 Restricted
+    <<: *x-pp-select-all-custom
+
+  ## region groups
+  - name: 🇭🇰 HK Auto
+    <<: *x-pp-region
+    filter: '(?i)^(?!.*(?:专用|noauto))(?=.*(?:🇭🇰|\bHK[G]?\b|Hong.*?Kong|\bHKT\b|\bHKBN\b|\bHGC\b|\bWTT\b|\bCMI\b|[^-]港)).*$'
+
+  - name: 🇺🇸 US Auto
+    <<: *x-pp-region
+    filter: '(?i)^(?!.*(?:专用|noauto))(?=.*(?:🇺🇸|\bUS[A]?\b|America|United.*?States|美国|[^-]美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥)).*$'
+
+  - name: 🇯🇵 JP Auto
+    <<: *x-pp-region
+    filter: '(?i)^(?!.*(?:专用|noauto))(?=.*(?:🇯🇵|\bJP[N]?\b|Japan|Tokyo|Osaka|Saitama|日本|东京|大阪|埼玉|[^-尼]日)).*$'
+
+  - name: 🇹🇼 TW Auto
+    <<: *x-pp-region
+    filter: '(?i)^(?!.*(?:专用|noauto))(?=.*(?:🇹🇼|\bTW[N]?\b|Taiwan|新北|彰化|\bCHT\b|台湾|[^-]台|\bHINET\b)).*$'
+
+  - name: 🇸🇬 SG Auto
+    <<: *x-pp-region
+    filter: '(?i)^(?!.*(?:专用|noauto))(?=.*(?:🇸🇬|\bSG[P]?\b|Singapore|新加坡|狮城)).*$'
+
+  - name: 🇰🇷 KR Auto
+    <<: *x-pp-region
+    filter: '(?i)^(?!.*(?:专用|noauto))(?=.*(?:🇰🇷|\bK[O]?R\b|Korea|首尔|韩|韓)).*$'
+
+##### anchor area START #####
+x-rp:
+  text: &x-rp-text
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+  mrs: &x-rp-mrs
+    type: http
+    format: mrs
+    interval: 86400
+##### anchor area END #####
+rule-providers:
+  # 1. local
+  Private_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
+  Private_ip:
+    <<: *x-rp-mrs
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
+
+  # 2. block
+  Ads:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ads-all.mrs
+  AdobeTelemetry:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/ignaciocastro/a-dove-is-dumb@main/pihole.txt
+
+  # 3. custom override
+  MyDirect:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/gz4zzxc/rule@main/Clash/list/myCN.list
+  MyProxy:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/gz4zzxc/rule@main/Clash/list/foreign.list
+
+  # 4. main: p1
+  TailscaleDERP_domain:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/TailscaleDerpDomain.list
+  Tailscale_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tailscale.mrs
+  TailscaleDERP_ip:
+    <<: *x-rp-text
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/TailscaleDerpCidr.list
+  Tracker:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tracker.mrs
+  PT:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-pt.mrs
+  Speedtest:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-speedtest.mrs
+  ProxyHighBandwidth:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/ProxyHighBandwidth.list
+
+  # 5. main: p2
+  Bing:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/bing.mrs
+  OneDrive:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs
+  GoogleVoice:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/GoogleVoice.list
+  Telegram_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs
+  Telegram_ip:
+    <<: *x-rp-mrs
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs
+  Twitter_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs
+  Twitter_ip:
+    <<: *x-rp-mrs
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/twitter.mrs
+  Nintendo:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/nintendo.mrs
+  Steam:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/steam.mrs
+  YouTube:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs
+  AppleTV:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-tvplus.mrs
+  Bahamut:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/bahamut.mrs
+  Spotify:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs
+
+  # 6. main: p3
+  RestrictedZones:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/gz4zzxc/rule@main/Clash/list/fallback.list
+  GamesDownload:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-game-platforms-download.mrs
+  GamesDirect:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games@cn.mrs
+  GamesOverseas:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games-!cn.mrs
+  DeveloperDirect:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-dev@cn.mrs
+  DeveloperOverseas:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-dev.mrs
+  OpenAI:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.mrs
+  Anthropic:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/anthropic.mrs
+  GoogleGemini:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.mrs
+  SpaceXAI:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/xai.mrs
+  OpenCode:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/OpenCode.list
+  GenAIOverseas:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs
+  GenAIExtra:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/GenAiExtra.list
+  PolymarketExtra:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/PolymarketExtra.list
+  Crypto:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs
+  CryptoExtra:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/CryptoExtra.list
+  HongKongBank:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/gz4zzxc/rule@main/Clash/rule/HongKongBank.list
+  Finance:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-finance.mrs
+  FinanceExtra:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/FinanceExtra.list
+
+  # 7. main: p4
+  MicrosoftDirect:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs
+  Microsoft:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs
+  Google_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
+  Google_ip:
+    <<: *x-rp-mrs
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
+  AppleProxy:
+    # TODO: switch to mrs + domain behavior
+    <<: *x-rp-text
+    behavior: classical
+    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AppleProxy/AppleProxy.list
+  Apple:
+    # TODO: switch to mrs + domain behavior
+    <<: *x-rp-text
+    behavior: classical
+    url: https://fastly.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Apple/Apple.list
+  AppleCDN:
+    <<: *x-rp-text
+    behavior: domain
+    url: https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt
+
+  China_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+  Overseas_domain:
+    <<: *x-rp-mrs
+    behavior: domain
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs
+  China_ip:
+    <<: *x-rp-mrs
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+
+rules:
+  # DNS transport: direct domestic DoH, proxy overseas DoH before other rules.
+  - IP-CIDR,223.5.5.5/32,DIRECT,no-resolve
+  - IP-CIDR,223.6.6.6/32,DIRECT,no-resolve
+  - DOMAIN,cloudflare-dns.com,🌐 DNS
+  - DOMAIN,dns.google,🌐 DNS
+
+  # domain > classical > ipcidr
+  # 1. local
+  - RULE-SET,Private_domain,🎯 Direct
+  - RULE-SET,Private_ip,🎯 Direct,no-resolve
+  # NTP service should always be direct
+  - DST-PORT,123,🎯 Direct
+
+  # 2. block
+  - RULE-SET,Ads,🧹 AdBlock
+  - RULE-SET,AdobeTelemetry,🧹 AdBlock
+
+  # 3. custom override
+  - RULE-SET,MyDirect,🎯 Direct
+  - RULE-SET,MyProxy,🔰 Proxy
+
+  # 4. main: p1
+  - RULE-SET,TailscaleDERP_domain,🎯 Direct
+  - RULE-SET,Tailscale_domain,🎯 Direct
+  - RULE-SET,TailscaleDERP_ip,🎯 Direct,no-resolve
+  - IP-CIDR,100.64.0.0/10,🎯 Direct,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,🎯 Direct,no-resolve
+  - RULE-SET,Tracker,🎯 Direct
+  - RULE-SET,PT,🎯 Direct
+  - RULE-SET,Speedtest,📶 Speedtest
+  - RULE-SET,ProxyHighBandwidth,📥 HighBandwidth
+
+  # 5. main: p2
+  - RULE-SET,Bing,🇺🇸 US Auto
+  - RULE-SET,OneDrive,☁️ Onedrive
+  - RULE-SET,GoogleVoice,🇺🇸 US Auto
+  - RULE-SET,Telegram_domain,💬 Telegram
+  - RULE-SET,Telegram_ip,💬 Telegram,no-resolve
+  - RULE-SET,SpaceXAI,✨ SpaceXAI
+  - RULE-SET,Twitter_domain,𝕏 Twitter
+  - RULE-SET,Twitter_ip,𝕏 Twitter,no-resolve
+  - RULE-SET,Nintendo,🎮 Nintendo
+  - RULE-SET,GamesDownload,🎯 Direct
+  - RULE-SET,Steam,🎮 Steam
+  - RULE-SET,YouTube,🎥 Youtube
+  - RULE-SET,AppleTV,🎥 Apple TV
+  - RULE-SET,Bahamut,🇹🇼 TW Auto
+  - RULE-SET,Spotify,🎵 Spotify
+
+  # 6. main: p3
+  - RULE-SET,RestrictedZones,🈲 Restricted
+  - RULE-SET,GamesDirect,🎯 Direct
+  - RULE-SET,DeveloperDirect,🎯 Direct
+  - RULE-SET,MicrosoftDirect,🎯 Direct
+  - RULE-SET,GamesOverseas,🎮 Games
+  - RULE-SET,OpenAI,✨ OpenAI
+  - RULE-SET,Anthropic,✨ Anthropic
+  - RULE-SET,GoogleGemini,✨ Google Gemini
+  - RULE-SET,OpenCode,✨ OpenCode
+  - RULE-SET,DeveloperOverseas,💻 Developer
+  - RULE-SET,GenAIOverseas,✨ GenAI
+  - RULE-SET,GenAIExtra,✨ GenAI
+  - RULE-SET,AppleCDN,🎯 Direct
+  - RULE-SET,PolymarketExtra,🔮 Polymarket
+  - RULE-SET,Crypto,💰 Crypto
+  - RULE-SET,CryptoExtra,💰 Crypto
+  - RULE-SET,HongKongBank,💰 Banking@HK
+  - RULE-SET,Finance,💰 Finance
+  - RULE-SET,FinanceExtra,💰 Finance
+
+  # 7. main: p4
+  - RULE-SET,Microsoft,Ⓜ️ Microsoft
+  - RULE-SET,Google_domain,🍭 Google
+  - RULE-SET,Google_ip,🍭 Google,no-resolve
+  - RULE-SET,AppleProxy,🔰 Proxy
+  - RULE-SET,Apple,🍎 Apple
+
+  # 8. final
+  - RULE-SET,China_domain,🎯 Direct
+  - RULE-SET,Overseas_domain,🔰 Proxy
+  - RULE-SET,China_ip,🎯 Direct,no-resolve
+  - DST-PORT,80,🐟 Fallback
+  - DST-PORT,8080,🐟 Fallback
+  - DST-PORT,443,🐟 Fallback
+  - DST-PORT,8443,🐟 Fallback
+  - DST-PORT,853,🐟 Fallback
+  - MATCH,DIRECT

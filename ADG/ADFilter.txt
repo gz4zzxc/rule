@@ -1,0 +1,83 @@
+!Title: adfilter
+!Version: 202611251935
+! Filter list
+=================================================================
+! Allowlist
+
+!@@||ip.taobao.com
+
+! Taobao
+@@||wgo.mmstat.com^
+@@||log.mmstat.com^
+
+! ele
+@@||waimai-guide.ele.me^
+@@||ipassport.ele.me^
+@@||alsc-buy2.ele.me^
+@@||shopping.ele.me^$important
+@@||h-adashx.ut.ele.me^$important
+@@||app-monitor.ele.me^$important
+
+! 123Pan
+@@||statics.123pan.com^$important
+
+! Baidu API
+@@||aip.baidubce.com^$important
+
+! tencent cloud
+@@||qcloudimg.tencent-cloud.cn^$important
+
+! twikoo
+@@||cdn.staticfile.org^$important
+=================================================================
+! Blocklist
+
+! HPPlay
+||image.hpplay.cn^
+||tvapp.hpplay.cn^
+||h5.hpplay.com.cn^
+||hpplay.cdn.cibn.cc^
+||sdkauth.hpplay.cn^
+||imdns.hpplay.cn^
+||vipauth.hpplay.cn^
+||rp.hpplay.cn^
+||sl.hpplay.cn^
+||519332DA.rtc.youme.im^
+||hotupgrade.hpplay.cn^
+||pin.hpplay.cn^
+||gslb.hpplay.cn^
+||adeng.hpplay.cn^
+||conf.hpplay.cn^
+||adcdn.hpplay.cn^
+||g.dtv.cn.miaozhen.com^
+||android.bugly.qq.com^
+||alog.umeng.com^
+||ad.hpplay.cn^
+||fix.hpplay.cn^
+||cdn.hpplay.com.cn^
+||rps.hpplay.cn^
+||sentry.io^$important
+
+! Microsoft Telemetry
+||v10.events.data.microsoft.com^
+||v20.events.data.microsoft.com^
+||mobile.pipe.aria.microsoft.com^
+||settings-win.data.microsoft.com^
+||watson.telemetry.microsoft.com^
+||watson.ppe.telemetry.microsoft.com^
+||vortex.data.microsoft.com^
+||vortex-win.data.microsoft.com^
+||telecommand.telemetry.microsoft.com^
+||oca.telemetry.microsoft.com^
+||sqm.telemetry.microsoft.com^
+||spynet2.microsoft.com^
+||spynetalt.microsoft.com^
+||feedback.windows.com^
+||feedback.search.microsoft.com^
+||rad.msn.com^
+||preview.msn.com^
+||ad.doubleclick.net^
+||ads.msn.com^
+||ads1.msads.net^
+||adnexus.net^
+||adnxs.com^
