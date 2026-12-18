@@ -452,6 +452,10 @@ rule-providers:
     <<: *x-rp-text
     behavior: domain
     url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/CryptoExtra.list
+  CryptoExtraIP:
+    <<: *x-rp-text
+    behavior: ipcidr
+    url: https://fastly.jsdelivr.net/gh/jimlee2048/config-atc@main/clash/rules/CryptoExtraIP.list
   HongKongBank:
     <<: *x-rp-text
     behavior: domain
@@ -577,6 +581,7 @@ rules:
   - RULE-SET,PolymarketExtra,🔮 Polymarket
   - RULE-SET,Crypto,💰 Crypto
   - RULE-SET,CryptoExtra,💰 Crypto
+  - RULE-SET,CryptoExtraIP,💰 Crypto,no-resolve
   - RULE-SET,HongKongBank,💰 Banking@HK
   - RULE-SET,Finance,💰 Finance
   - RULE-SET,FinanceExtra,💰 Finance
